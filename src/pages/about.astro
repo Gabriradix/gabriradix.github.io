@@ -268,7 +268,22 @@ import { bioText } from "../data/about";
   </style>
 
   <script>
-    import * as pc from 'playcanvas';
+    import {
+      AppBase,
+      AppOptions,
+      Asset,
+      CameraComponentSystem,
+      Color,
+      Entity,
+      FILLMODE_NONE,
+      GSplatComponentSystem,
+      GSplatHandler,
+      RESOLUTION_FIXED,
+      TextureHandler,
+      Vec3,
+      WebglGraphicsDevice,
+      math,
+    } from 'playcanvas';
     import { prepareWithSegments, layoutNextLine } from '@chenglou/pretext';
     import { bindMobileReflow } from '../utils/about-scroll';
     import { bioText } from '../data/about';
@@ -358,17 +373,19 @@ import { bioText } from "../data/about";
           canvas.style.cssText = 'width:100%;height:100%;display:block;';
           wrapper.appendChild(canvas);
 
-          // Initialize PlayCanvas Application (before syncCanvasSize so app exists)
-          app = new pc.Application(canvas, {
-            mouse: new pc.Mouse(canvas),
-            touch: new pc.Touch(canvas),
-            graphicsDeviceOptions: {
-              alpha: true,
-              antialias: false,
-              preserveDrawingBuffer: true, // Enables canvas pixel sampling for Pretext carving & hit testing
-              powerPreference: 'default'
-            }
+          // Initialize minimal PlayCanvas AppBase (only Camera + GSplat + Texture systems/handlers)
+          const graphicsDevice = new WebglGraphicsDevice(canvas, {
+            alpha: true,
+            antialias: false,
+            preserveDrawingBuffer: true, // Enables canvas pixel sampling for Pretext carving & hit testing
+            powerPreference: 'default'
           });
+          const appOptions = new AppOptions();
+          appOptions.graphicsDevice = graphicsDevice;
+          appOptions.componentSystems = [CameraComponentSystem, GSplatComponentSystem];
+          appOptions.resourceHandlers = [TextureHandler, GSplatHandler];
+          app = new AppBase(canvas);
+          app.init(appOptions);
           app.systems.gsplat.on('frame:request', () => {
             if (app) app.renderNextFrame = true;
           });
@@ -382,20 +399,20 @@ import { bioText } from "../data/about";
           modelVisibilityObserver.observe(document.getElementById('about-hero') || wrapper);
 
           // Camera (70mm FOV portrait perspective)
-          const cameraEntity = new pc.Entity('Camera');
+          const cameraEntity = new Entity('Camera');
           cameraEntity.addComponent('camera', {
             fov: 28,
             horizontalFov: false, // false = vertical FOV (portrait 70mm equivalent)
-            clearColor: new pc.Color(0, 0, 0, 0)
+            clearColor: new Color(0, 0, 0, 0)
           });
           app.root.addChild(cameraEntity);
 
           // Head Entity for SOG Splat Model
-          headEntity = new pc.Entity('SOGHead');
+          headEntity = new Entity('SOGHead');
           app.root.addChild(headEntity);
 
-          app.setCanvasFillMode(pc.FILLMODE_NONE);
-          app.setCanvasResolution(pc.RESOLUTION_FIXED, 1, 1);
+          app.setCanvasFillMode(FILLMODE_NONE);
+          app.setCanvasResolution(RESOLUTION_FIXED, 1, 1);
           app.start();
 
           // Sync canvas pixel resolution to wrapper display size (call AFTER app.start())
@@ -404,13 +421,13 @@ import { bioText } from "../data/about";
             const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2);
             const w = Math.round(wrapper.offsetWidth * dpr);
             const h = Math.round(wrapper.offsetHeight * dpr);
-            app.setCanvasResolution(pc.RESOLUTION_FIXED, w, h);
+            app.setCanvasResolution(RESOLUTION_FIXED, w, h);
             updateLayoutCache();
           };
           syncCanvasSize();
 
           // SuperSplat Orbit Camera System state
-          const focalPoint = new pc.Vec3(0, -0.04, 0);
+          const focalPoint = new Vec3(0, -0.04, 0);
           const distance = 2.2;
           let azim = isMobile ? -57.7 : -60.9; // Mobile default: -57.7°, Desktop default: -60.9°
           let elev = isMobile ? -35.0 : -9.4;  // Mobile default: -35.0°, Desktop default: -9.4°
@@ -429,13 +446,13 @@ import { bioText } from "../data/about";
             });
           } catch (e) {}
 
-          const forwardVec = new pc.Vec3();
-          const camPos = new pc.Vec3();
+          const forwardVec = new Vec3();
+          const camPos = new Vec3();
 
           // Exact SuperSplat forward vector calculation
           const calcForwardVec = (result, azimDeg, elevDeg) => {
-            const ex = elevDeg * pc.math.DEG_TO_RAD;
-            const ey = azimDeg * pc.math.DEG_TO_RAD;
+            const ex = elevDeg * math.DEG_TO_RAD;
+            const ey = azimDeg * math.DEG_TO_RAD;
             const s1 = Math.sin(-ex);
             const c1 = Math.cos(-ex);
             const s2 = Math.sin(-ey);
@@ -457,15 +474,15 @@ import { bioText } from "../data/about";
           // 1. Instant Ultra-Low LOD (lod_ultra_low.sog, ~41KB) for <15ms instant render & Pretext carving
           // 2. Medium LOD (lod_low.sog, 756KB) for smooth intermediate fidelity
           // 3. Full High-Res LOD (splat_39196.sog, 10.3MB) for maximum visual clarity
-          const ultraLowAsset = new pc.Asset('headUltraLowSog', 'gsplat', {
+          const ultraLowAsset = new Asset('headUltraLowSog', 'gsplat', {
             url: '/models/lod_ultra_low.sog',
             filename: 'lod_ultra_low.sog'
           });
-          const lowAsset = new pc.Asset('headLowSog', 'gsplat', {
+          const lowAsset = new Asset('headLowSog', 'gsplat', {
             url: '/models/lod_low.sog',
             filename: 'lod_low.sog'
           });
-          const highAsset = new pc.Asset('headHighSog', 'gsplat', {
+          const highAsset = new Asset('headHighSog', 'gsplat', {
             url: '/models/splat_39196.sog',
             filename: 'splat_39196.sog'
           });

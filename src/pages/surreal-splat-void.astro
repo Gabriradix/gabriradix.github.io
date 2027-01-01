@@ -1,5 +1,4 @@
 ---
-import { getProxyUrl } from "../utils/image";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { projects } from "../data/projects";
 
@@ -11,6 +10,7 @@ const project = projects.find(p => p.title === "Surreal Splat Void");
   description="Surreal Splat Void, an interactive Gaussian Splatting experiment in a virtual environment. Explore the project in Gabriele Radicello’s portfolio."
   transparentHeader={true}
   brandColor={project?.brandColor || "#ffffff"}
+  loadRobotoRoot={true}
 >
   <!-- Desktop Version -->
   <h1 class="sr-only">Surreal Splat Void</h1>
@@ -19,7 +19,7 @@ const project = projects.find(p => p.title === "Surreal Splat Void");
       id="splat-iframe"
       title="Surreal Splat Void"
       loading="eager"
-      data-src={getProxyUrl("/progetti/surreal-splat-void/index.html")}
+      data-src="/progetti/surreal-splat-void/index.html"
       class="w-full h-full border-none"
       allow="autoplay; fullscreen; vr"></iframe>
   </div>
@@ -72,6 +72,18 @@ const project = projects.find(p => p.title === "Surreal Splat Void");
 
     // Re-run on client-side SPA swap transition
     document.addEventListener('astro:page-load', initSplatPage);
-    window.addEventListener('resize', initSplatPage);
+    let resizeBound = false;
+    function bindResize() {
+      if (resizeBound || !document.getElementById('splat-iframe')) return;
+      resizeBound = true;
+      window.addEventListener('resize', initSplatPage);
+    }
+    bindResize();
+    document.addEventListener('astro:page-load', bindResize);
+    document.addEventListener('astro:before-swap', () => {
+      if (!resizeBound) return;
+      window.removeEventListener('resize', initSplatPage);
+      resizeBound = false;
+    });
   </script>
 </BaseLayout>

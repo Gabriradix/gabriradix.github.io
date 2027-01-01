@@ -1,15 +1,9 @@
 ---
-import fs from "node:fs";
-import path from "node:path";
 import Header from "../components/Header.astro";
 import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import "../styles/portfolio.css";
 import { projects } from "../data/projects";
-
-const alteHaasRegularBase64 = fs.readFileSync(path.resolve("./public/fonts/AlteHaasGroteskRegular.ttf")).toString("base64");
-const alteHaasBoldBase64 = fs.readFileSync(path.resolve("./public/fonts/AlteHaasGroteskBold.ttf")).toString("base64");
-const appleGaramondBase64 = fs.readFileSync(path.resolve("./public/fonts/AppleGaramond.ttf")).toString("base64");
 
 interface Props {
   title: string;
@@ -21,6 +15,7 @@ interface Props {
   transparentHeader?: boolean;
   logoHref?: string;
   noindex?: boolean;
+  loadRobotoRoot?: boolean;
 }
 
 const {
@@ -31,7 +26,8 @@ const {
   brandColor,
   transparentHeader = false,
   logoHref,
-  noindex = false
+  noindex = false,
+  loadRobotoRoot = false
 } = Astro.props;
 
 const pagePath = Astro.url.pathname.replace(/\/$/, '') || '/';
@@ -140,49 +136,16 @@ const currentFavicon = favicon || (brandColor ? dynamicFavicon : "/favicon.svg")
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="preload" href="/fonts/AlteHaasGroteskBold.ttf" as="font" type="font/ttf" crossorigin />
-    <link rel="preload" href="/fonts/AlteHaasGroteskRegular.ttf" as="font" type="font/ttf" crossorigin />
-    <link rel="preload" href="/fonts/AppleGaramond.ttf" as="font" type="font/ttf" crossorigin />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..700&family=Roboto:wght@400;700&display=swap"
-      rel="stylesheet"
-    />
-    <style is:inline set:html={`
-      @font-face {
-        font-family: 'Alte Haas Grotesk';
-        src: url('data:font/ttf;charset=utf-8;base64,${alteHaasRegularBase64}') format('truetype'),
-             url('/fonts/AlteHaasGroteskRegular.ttf') format('truetype');
-        font-weight: 400;
-        font-style: normal;
-        font-display: swap;
-      }
-      @font-face {
-        font-family: 'Alte Haas Grotesk';
-        src: url('data:font/ttf;charset=utf-8;base64,${alteHaasBoldBase64}') format('truetype'),
-             url('/fonts/AlteHaasGroteskBold.ttf') format('truetype');
-        font-weight: 700;
-        font-style: normal;
-        font-display: swap;
-      }
-      @font-face {
-        font-family: 'Apple Garamond Custom';
-        src: url('data:font/ttf;charset=utf-8;base64,${appleGaramondBase64}') format('truetype'),
-             url('/fonts/AppleGaramond.ttf') format('truetype');
-        font-weight: normal;
-        font-style: normal;
-        font-display: swap;
-      }
-      @font-face {
-        font-family: 'Apple Garamond Custom';
-        src: url('data:font/ttf;charset=utf-8;base64,${appleGaramondBase64}') format('truetype'),
-             url('/fonts/AppleGaramond.ttf') format('truetype');
-        font-weight: 700;
-        font-style: normal;
-        font-display: swap;
-      }
-    `}></style>
+    <link rel="preload" href="/fonts/AlteHaasGroteskBold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/AlteHaasGroteskRegular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/AppleGaramond.woff2" as="font" type="font/woff2" crossorigin />
+    {loadRobotoRoot && (
+      <link
+        href="https://fonts.googleapis.com/css2?family=Roboto:wght@400&text=%E2%88%9A&display=swap"
+        rel="stylesheet"
+      />
+    )}
+    <noscript><style is:inline>img[data-animated-image] { display: none !important; }</style></noscript>
     <title>{title}</title>
     <ClientRouter />
     {finalLogoHover && (
@@ -205,48 +168,17 @@ const currentFavicon = favicon || (brandColor ? dynamicFavicon : "/favicon.svg")
       })();
     </script>
     <style is:global>
-      h1, h2, h3, h4, h5, h6 {
-        text-transform: uppercase;
-        font-feature-settings: "ss05";
-        font-family: 'Alte Haas Grotesk', Helvetica, Arial, sans-serif;
-        font-size: calc(var(--font-size) * 3);
-        font-variation-settings: "MONO" 0, "wght" 700;
-        font-weight: 700;
-        line-height: calc(var(--line) * 2.4);
-        letter-spacing: -.03em;
-      }
-
-      h1 {
-        --font-size: clamp(1rem, 3.5vw, 1.8rem);
-        --line: clamp(0.9rem, 3vw, 1.6rem);
-      }
-
-      h2 {
-        --font-size: clamp(0.8rem, 2vw, 1.1rem);
-        --line: clamp(0.8rem, 2vw, 1.1rem);
-      }
-
-      h3 {
-        --font-size: clamp(0.7rem, 1.5vw, 0.85rem);
-        --line: clamp(0.7rem, 1.5vw, 0.85rem);
-      }
-
-      h4, h5, h6 {
-        --font-size: clamp(0.6rem, 1vw, 0.7rem);
-        --line: clamp(0.6rem, 1vw, 0.7rem);
-      }
-
       /* Progressive Image Loader Styles */
       img {
         transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1),
                     filter 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-        will-change: opacity, filter;
       }
       img[data-src],
       img.img-loading {
         filter: blur(20px) !important;
         opacity: 0.6 !important;
         clip-path: inset(0) !important;
+        will-change: opacity, filter;
       }
 
       /* Lightbox Styles */
@@ -320,54 +252,6 @@ const currentFavicon = favicon || (brandColor ? dynamicFavicon : "/favicon.svg")
       .gallery-img:hover {
         opacity: 0.8;
       }
-
-      /* Garamond Body Text Optimizations */
-      p:not(.text-xs):not(.text-sm):not(.text-base) {
-        font-size: 1.25rem; /* Scale up prose paragraphs to 20px */
-        line-height: 1.8;
-      }
-
-      li:not(.text-xs):not(.text-sm) {
-        font-size: 1.2rem;
-        line-height: 1.7;
-      }
-
-      /* Subtitles / Hero Description Text */
-      p.text-xl, .text-xl {
-        font-size: 1.45rem; /* Scale up large subtitles/descriptions */
-        line-height: 1.6;
-      }
-
-      /* Header Name & Nav Garamond Optimizations */
-      #header-name {
-        font-size: 1.05rem;
-      }
-      @media (min-width: 768px) {
-        #header-name {
-          font-size: 1.65rem;
-        }
-      }
-
-      #header-nav a, #header-nav button {
-        font-size: 0.85rem;
-      }
-      @media (min-width: 768px) {
-        #header-nav a, #header-nav button {
-          font-size: 1.1rem;
-        }
-      }
-
-      /* Small Metadata (e.g. category, details) in Garamond */
-      .project-card .text-xs:not(.font-mono) {
-        font-size: 0.95rem;
-      }
-
-      /* Header readability overrides (dark drop-shadow mask for scroll contrast) */
-      #logo-root, #header-name, #header-nav a {
-        filter: drop-shadow(0 0 6px #000000) drop-shadow(0 0 12px #000000) drop-shadow(0 0 18px #000000);
-      }
-
-
 
       /* Header dimming during ASCII mode: ONLY dim the nav menu */
       html.ascii-active header #header-nav {
@@ -505,27 +389,34 @@ const currentFavicon = favicon || (brandColor ? dynamicFavicon : "/favicon.svg")
           var time = performance.now() * 0.001;
           var mouseCol = Math.floor(mouseX / charWidth);
           var mouseRow = Math.floor(mouseY / charHeight);
+          var lastBrightness = -1;
 
           for (var r = 0; r < rows; r++) {
+            var rowWave = Math.cos(r * 0.08 + time * 1.5);
+            var dy = r - mouseRow;
+            var dy2 = dy * dy;
+            var r2 = r * r;
+            var y = r * charHeight;
             for (var c = 0; c < cols; c++) {
               var dx = c - mouseCol;
-              var dy = r - mouseRow;
-              var dist = Math.sqrt(dx*dx + dy*dy);
+              var dist = Math.sqrt(dx * dx + dy2);
 
-              var wave1 = Math.sin(c * 0.12 - time * 2.5) * Math.cos(r * 0.08 + time * 1.5);
-              var wave2 = Math.sin(Math.sqrt(c*c + r*r) * 0.04 - time * 2);
+              var wave1 = Math.sin(c * 0.12 - time * 2.5) * rowWave;
+              var wave2 = Math.sin(Math.sqrt(c * c + r2) * 0.04 - time * 2);
               var ripple = Math.sin(dist * 0.3 - time * 6) * Math.exp(-dist * 0.07);
 
-              var z = (wave1 + wave2) * 0.4 + ripple * 0.8;
-              z += Math.sin(c * 2.3 + r * 3.7 + time * 10) * 0.08;
+              var z = (wave1 + wave2) * 0.4 + ripple * 0.8 + Math.sin(c * 2.3 + r * 3.7 + time * 10) * 0.08;
 
               var index = Math.floor((z + 1) * 0.5 * asciiRamp.length);
-              if (index < 0) index = 0;
+              if (index <= 0) continue;
               if (index >= asciiRamp.length) index = asciiRamp.length - 1;
 
               var brightness = Math.floor(40 + (z + 1) * 0.5 * 80);
-              ctx.fillStyle = "rgba(" + brightness + ", " + brightness + ", " + (brightness + 10) + ", 0.85)";
-              ctx.fillText(asciiRamp[index], c * charWidth, r * charHeight);
+              if (brightness !== lastBrightness) {
+                lastBrightness = brightness;
+                ctx.fillStyle = "rgba(" + brightness + "," + brightness + "," + (brightness + 10) + ",0.85)";
+              }
+              ctx.fillText(asciiRamp[index], c * charWidth, y);
             }
           }
 
@@ -569,21 +460,31 @@ const currentFavicon = favicon || (brandColor ? dynamicFavicon : "/favicon.svg")
     <script>
       import { initializeImageGallery } from '../utils/image-gallery';
       import { initializeAnimatedImages } from '../utils/animated-images';
-      import { loadLazyEmbed, prepareImageRetry } from '../utils/lazy-media';
+      import { loadLazyEmbed, observeAutoplayVideos, prepareImageRetry } from '../utils/lazy-media';
+      import { initializeMotionPreferences } from '../utils/motion';
+      import { createAsciiRenderer, createAsciiPlayback } from '../utils/ascii-renderer';
+
+      initializeMotionPreferences();
+
       let cleanupGallery: (() => void) | undefined;
       let cleanupAnimations: (() => void) | undefined;
-      const initGallery = () => {
-        cleanupGallery?.();
+      let stopVideos: (() => void) | undefined;
+      let embedObserver: IntersectionObserver | null = null;
+
+      const initMediaObservers = () => {
         cleanupAnimations?.();
-        cleanupGallery = initializeImageGallery();
+        stopVideos?.();
         cleanupAnimations = initializeAnimatedImages();
+        stopVideos = observeAutoplayVideos();
       };
-      initGallery();
-      document.addEventListener('astro:page-load', initGallery);
-      document.addEventListener('astro:before-swap', () => { cleanupGallery?.(); cleanupAnimations?.(); });
+
+      const initGalleryAndMedia = () => {
+        cleanupGallery?.();
+        cleanupGallery = initializeImageGallery();
+        initMediaObservers();
+      };
 
       // Images stream natively through <picture>; only embeds need a JS observer.
-      let embedObserver: IntersectionObserver | null = null;
       function initProgressiveImages() {
         document.querySelectorAll<HTMLImageElement>('img[src]:not([data-src]):not([data-animated-image]):not(#lightbox-img)').forEach(prepareImageRetry);
         embedObserver?.disconnect();
@@ -598,29 +499,19 @@ const currentFavicon = favicon || (brandColor ? dynamicFavicon : "/favicon.svg")
         document.querySelectorAll('iframe[data-lazy-embed]').forEach(iframe => embedObserver?.observe(iframe));
       }
 
+      initGalleryAndMedia();
       initProgressiveImages();
-      document.addEventListener('astro:page-load', initProgressiveImages);
+      document.addEventListener('portfolio:carousel-cloned', initMediaObservers);
+      document.addEventListener('astro:page-load', () => {
+        initGalleryAndMedia();
+        initProgressiveImages();
+      });
       document.addEventListener('astro:before-swap', () => {
+        cleanupGallery?.();
+        cleanupAnimations?.();
+        stopVideos?.();
         embedObserver?.disconnect();
       });
-    </script>
-
-    <script>
-      import { observeAutoplayVideos } from '../utils/lazy-media';
-      import { initializeMotionPreferences } from '../utils/motion';
-      initializeMotionPreferences();
-      let stopVideos: (() => void) | undefined;
-      function initVideos() {
-        stopVideos?.();
-        stopVideos = observeAutoplayVideos();
-      }
-      initVideos();
-      document.addEventListener('astro:page-load', initVideos);
-      document.addEventListener('astro:before-swap', () => stopVideos?.());
-    </script>
-
-    <script>
-      import { createAsciiRenderer, createAsciiPlayback } from '../utils/ascii-renderer';
 
       let canvas: HTMLCanvasElement | null = null;
       let renderer: ReturnType<typeof createAsciiRenderer> = null;
