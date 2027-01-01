@@ -32,7 +32,6 @@ const { 'data-motion-source': _motionSource, 'data-motion-poster': _motionPoster
     src={`${encodeURI(animation.poster)}?v=${animation.fingerprint.slice(0, 12)}`} alt={alt}
     width={width ?? animation.width} height={height ?? animation.height} />
   <noscript>
-    <style is:inline>img[data-animated-image] { display: none !important; }</style>
     <img {...animationAttributes} src={`${encodeURI(animation.fallback)}?v=${animation.fingerprint.slice(0, 12)}`} alt={alt}
       width={width ?? animation.width} height={height ?? animation.height} />
   </noscript>

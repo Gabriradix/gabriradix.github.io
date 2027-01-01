@@ -1,16 +1,29 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../");
+/* Built at runtime in secret-dream-editor.astro, so the scanner cannot see them. */
+@source inline("{text,bg}-{purple,blue,cyan,pink}-400{,/10}");
 
 @font-face {
   font-family: 'Apple Garamond Custom';
-  src: url('/fonts/AppleGaramond.ttf') format('truetype');
-  font-weight: normal;
+  src: url('/fonts/AppleGaramond.woff2') format('woff2'),
+       url('/fonts/AppleGaramond.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Apple Garamond Custom';
+  src: url('/fonts/AppleGaramond.woff2') format('woff2'),
+       url('/fonts/AppleGaramond.ttf') format('truetype');
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
   font-family: 'Alte Haas Grotesk';
-  src: url('/fonts/AlteHaasGroteskRegular.ttf') format('truetype');
+  src: url('/fonts/AlteHaasGroteskRegular.woff2') format('woff2'),
+       url('/fonts/AlteHaasGroteskRegular.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -18,7 +31,8 @@
 
 @font-face {
   font-family: 'Alte Haas Grotesk';
-  src: url('/fonts/AlteHaasGroteskBold.ttf') format('truetype');
+  src: url('/fonts/AlteHaasGroteskBold.woff2') format('woff2'),
+       url('/fonts/AlteHaasGroteskBold.ttf') format('truetype');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -196,25 +210,13 @@ html[data-motion='paused'] .snap-section, html[data-motion='paused'] { scroll-sn
 
 /* Garamond Body Text Optimizations */
 p:not(.text-xs):not(.text-sm):not(.text-base) {
-  font-size: 1.1rem !important; /* Slightly smaller on mobile (17.6px) */
-  line-height: 1.6 !important; /* Tighter line-height on mobile */
-}
-@media (min-width: 768px) {
-  p:not(.text-xs):not(.text-sm):not(.text-base) {
-    font-size: 1.25rem !important; /* Scale up prose paragraphs to 20px on desktop */
-    line-height: 1.8 !important;
-  }
+  font-size: 1.25rem !important; /* 20px at every width, as published */
+  line-height: 1.8 !important;
 }
 
 li:not(.text-xs):not(.text-sm) {
-  font-size: 1.05rem !important;
-  line-height: 1.5 !important;
-}
-@media (min-width: 768px) {
-  li:not(.text-xs):not(.text-sm) {
-    font-size: 1.2rem !important;
-    line-height: 1.7 !important;
-  }
+  font-size: 1.2rem !important;
+  line-height: 1.7 !important;
 }
 
 /* Subtitles / Hero Description Text */
@@ -233,18 +235,18 @@ p.text-xl, .text-xl {
   }
 }
 
-#header-nav a {
+#header-nav a, #header-nav button {
   font-size: 0.85rem !important;
 }
 @media (min-width: 768px) {
-  #header-nav a {
+  #header-nav a, #header-nav button {
     font-size: 1.1rem !important;
   }
 }
 
 /* Small Metadata (e.g. category, details) in Garamond */
 .project-card .text-xs:not(.font-mono) {
-  font-size: 0.95rem !important;
+  font-size: 0.95rem;
 }
 
 /* Header readability overrides (dark drop-shadow mask for scroll contrast) */

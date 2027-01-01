@@ -18,7 +18,6 @@ interface Props {
 
 const { title, text, text_it, href, images, images_it, year, category, category_it, brandColor, priority = false } = Astro.props;
 const hasCarousel = images.length > 1;
-const carouselImages = hasCarousel ? [...images, ...images] : images;
 const animationDuration = images.length * 20;
 const isBrainrot = title === "Brainrot Pavilion";
 const carouselId = `carousel-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
@@ -67,22 +66,22 @@ const carouselId = `carousel-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
         class="carousel-strip flex h-full select-none"
         style={`--carousel-duration: ${animationDuration}s;`}
       >
-        {carouselImages.map((img, i) => {
+        {images.map((img, i) => {
           const isVid = img.toLowerCase().endsWith('.mp4') || img.toLowerCase().endsWith('.mov') || img.toLowerCase().endsWith('.webm');
           const webmSrc = img.replace(/\.(mp4|mov)$/i, '.webm');
           const preview = getPreviewImage(img);
-          const localizedPreview = images_it?.[i % images.length];
+          const localizedPreview = images_it?.[i];
           const italianPreview = localizedPreview ? getPreviewImage(localizedPreview) : undefined;
           return italianPreview ? (
             <div class="h-full shrink-0 mr-[5px]">
               <span class="lang-en block h-full" lang="en">
                 <ProgressiveImage src={preview.src} width={preview.width} height={preview.height}
-                  alt={`${title} ${(i % images.length) + 1}`} aria-hidden={i >= images.length ? 'true' : undefined}
+                  alt={`${title} ${i + 1}`}
                   class="h-full w-auto max-w-none object-cover" loading="lazy" decoding="auto" draggable="false" />
               </span>
               <span class="lang-it block h-full" lang="it">
                 <ProgressiveImage src={italianPreview.src} width={italianPreview.width} height={italianPreview.height}
-                  alt={`${title} ${(i % images.length) + 1}`} aria-hidden={i >= images.length ? 'true' : undefined}
+                  alt={`${title} ${i + 1}`}
                   class="h-full w-auto max-w-none object-cover" loading="lazy" decoding="auto" draggable="false" />
               </span>
             </div>
@@ -108,8 +107,7 @@ const carouselId = `carousel-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
               src={preview.src}
               width={preview.width}
               height={preview.height}
-              alt={`${title} ${(i % images.length) + 1}`}
-              aria-hidden={i >= images.length ? 'true' : undefined}
+              alt={`${title} ${i + 1}`}
               class={isBrainrot ? 'brainrot-carousel-gif shrink-0' : 'h-full w-auto max-w-none object-cover shrink-0 mr-[5px]'}
               loading={priority && i === 0 ? "eager" : "lazy"}
               fetchpriority={priority && i === 0 ? "high" : "auto"}
@@ -185,6 +183,40 @@ const carouselId = `carousel-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
 
       container.setAttribute('data-carousel-initialized', 'true');
 
+      // Clone the slide set client-side for seamless looping without doubling SSR HTML.
+      if (!strip.hasAttribute('data-carousel-cloned')) {
+        strip.setAttribute('data-carousel-cloned', 'true');
+        const originals = Array.from(strip.children);
+        let hasDynamicMedia = false;
+        const fragment = document.createDocumentFragment();
+        for (const child of originals) {
+          if (child.tagName === 'NOSCRIPT') continue;
+          const clone = child.cloneNode(true) as HTMLElement;
+          clone.setAttribute('data-carousel-clone', 'true');
+          clone.setAttribute('aria-hidden', 'true');
+          if (clone.tagName === 'IMG') {
+            clone.removeAttribute('fetchpriority');
+            if (clone.hasAttribute('data-animated-image')) hasDynamicMedia = true;
+          } else {
+            clone.querySelectorAll('img').forEach(img => {
+              img.setAttribute('aria-hidden', 'true');
+              img.removeAttribute('fetchpriority');
+              if (img.hasAttribute('data-animated-image')) hasDynamicMedia = true;
+            });
+          }
+          if (clone.tagName === 'VIDEO' && clone.hasAttribute('data-carousel-video')) {
+            hasDynamicMedia = true;
+          } else if (clone.querySelector?.('video[data-carousel-video]')) {
+            hasDynamicMedia = true;
+          }
+          fragment.appendChild(clone);
+        }
+        strip.appendChild(fragment);
+        if (hasDynamicMedia) {
+          document.dispatchEvent(new CustomEvent('portfolio:carousel-cloned'));
+        }
+      }
+
       const durationStr = strip.style.getPropertyValue('--carousel-duration');
       const duration = parseFloat(durationStr) || 90;
       const totalDuration = duration * 1000; // in ms
@@ -232,7 +264,10 @@ const carouselId = `carousel-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
       document.addEventListener(motionChangeEvent, resumeAnimation, { signal: events.signal });
       container.addEventListener('focus', () => animation.pause(), { signal: events.signal });
       container.addEventListener('blur', () => { allowFocusedPlayback = false; resumeAnimation(); }, { signal: events.signal });
-      function imagesPerLoop() { return Math.max(1, strip!.children.length / 2); }
+      function imagesPerLoop() {
+        // Originals only, <noscript> included: keeps the published arrow-key step.
+        return Math.max(1, strip!.querySelectorAll(':scope > :not([data-carousel-clone])').length);
+      }
       function stepImage(step: number) {
         loadCarouselImages(container);
         if (inertiaFrameId) {

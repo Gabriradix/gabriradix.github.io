@@ -136,13 +136,19 @@ const project = projects.find((p) => p.href === "/cheese-prophecy");
           window.scrollTo(0, savedScrollY);
         }
       }
-      btn?.addEventListener("click", () => toggle());
+      const events = new AbortController();
+      btn?.addEventListener("click", () => toggle(), { signal: events.signal });
 
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && isFullscreen) {
           toggle(false);
         }
-      });
+      }, { signal: events.signal });
+
+      document.addEventListener("astro:before-swap", () => {
+        if (isFullscreen) toggle(false);
+        events.abort();
+      }, { once: true });
     }
 
     setupFullscreenExpander();
