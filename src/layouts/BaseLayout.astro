@@ -141,7 +141,7 @@ const currentFavicon = favicon || (brandColor ? dynamicFavicon : "/favicon.svg")
     <link rel="preload" href="/fonts/AppleGaramond.woff2" as="font" type="font/woff2" crossorigin />
     {loadRobotoRoot && (
       <link
-        href="https://fonts.googleapis.com/css2?family=Roboto:wght@400&text=%E2%88%9A&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap"
         rel="stylesheet"
       />
     )}
@@ -172,13 +172,13 @@ const currentFavicon = favicon || (brandColor ? dynamicFavicon : "/favicon.svg")
       img {
         transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1),
                     filter 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        will-change: opacity, filter; /* also affects how scaled images are rasterised */
       }
       img[data-src],
       img.img-loading {
         filter: blur(20px) !important;
         opacity: 0.6 !important;
         clip-path: inset(0) !important;
-        will-change: opacity, filter;
       }
 
       /* Lightbox Styles */

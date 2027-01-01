@@ -1,4 +1,6 @@
 @import "tailwindcss" source("../");
+/* Built at runtime in secret-dream-editor.astro, so the scanner cannot see them. */
+@source inline("{text,bg}-{purple,blue,cyan,pink}-400{,/10}");
 
 @font-face {
   font-family: 'Apple Garamond Custom';

@@ -260,20 +260,13 @@ const carouselId = `carousel-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
         resumeAnimation();
       }, { rootMargin: '200px 0px' });
       observer.observe(container);
-      const langObserver = container.querySelector('.lang-it') ? new MutationObserver(() => {
-        if (isInViewport) loadCarouselImages(container);
-      }) : null;
-      langObserver?.observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
       document.addEventListener('visibilitychange', resumeAnimation, { signal: events.signal });
       document.addEventListener(motionChangeEvent, resumeAnimation, { signal: events.signal });
       container.addEventListener('focus', () => animation.pause(), { signal: events.signal });
       container.addEventListener('blur', () => { allowFocusedPlayback = false; resumeAnimation(); }, { signal: events.signal });
       function imagesPerLoop() {
-        let count = 0;
-        for (const child of strip!.children) {
-          if (child.tagName !== 'NOSCRIPT') count++;
-        }
-        return Math.max(1, count / 2);
+        // Originals only, <noscript> included: keeps the published arrow-key step.
+        return Math.max(1, strip!.querySelectorAll(':scope > :not([data-carousel-clone])').length);
       }
       function stepImage(step: number) {
         loadCarouselImages(container);
@@ -302,7 +295,6 @@ const carouselId = `carousel-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
       carouselCleanups.add(() => {
         events.abort();
         observer.disconnect();
-        langObserver?.disconnect();
         animation.cancel();
         if (inertiaFrameId) cancelAnimationFrame(inertiaFrameId);
         container.removeAttribute('data-carousel-initialized');
